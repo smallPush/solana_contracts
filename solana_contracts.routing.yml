@@ -82,7 +82,7 @@ entity.solana_account.collection:
     _entity_list: 'solana_account'
     _title: 'Solana Accounts'
   requirements:
-    _permission: 'view own solana_account entities'
+    _permission: 'view own solana_account entities+administer solana_account entities'
 
 entity.solana_account.add_form:
   path: '/solana_account/add'
@@ -90,7 +90,7 @@ entity.solana_account.add_form:
     _entity_form: 'solana_account.add'
     _title: 'Add Solana Account'
   requirements:
-    _permission: 'create solana_account entities'
+    _entity_create_access: 'solana_account'
 
 entity.solana_account.edit_form:
   path: '/solana_account/{solana_account}/edit'
@@ -98,7 +98,7 @@ entity.solana_account.edit_form:
     _entity_form: 'solana_account.edit'
     _title: 'Edit Solana Account'
   requirements:
-    _permission: 'administer solana_account entities'
+    _entity_access: 'solana_account.update'
 
 entity.solana_account.delete_form:
   path: '/solana_account/{solana_account}/delete'
@@ -106,7 +106,7 @@ entity.solana_account.delete_form:
     _entity_form: 'solana_account.delete'
     _title: 'Delete Solana Account'
   requirements:
-    _permission: 'administer solana_account entities'
+    _entity_access: 'solana_account.delete'
 
 entity.solana_account.canonical:
   path: '/solana_account/{solana_account}'
@@ -114,7 +114,8 @@ entity.solana_account.canonical:
     _entity_view: 'solana_account.full'
     _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
   requirements:
-    _permission: 'view own solana_account entities'
+    _entity_access: 'solana_account.view'
+
 solana_contracts.contract_settings:
   path: '/admin/structure/contract'
   defaults:

@@ -15,6 +15,7 @@ use Drupal\Core\Field\BaseFieldDefinition;
  *   id = "solana_account",
  *   label = @Translation("Solana Account"),
  *   base_table = "solana_account",
+ *   admin_permission = "administer solana_account entities",
  *   handlers = {
  *     "view_builder" = "Drupal\Core\Entity\EntityViewBuilder",
  *     "list_builder" = "Drupal\solana_contracts\SolanaAccountListBuilder",
@@ -24,7 +25,7 @@ use Drupal\Core\Field\BaseFieldDefinition;
  *       "edit" = "Drupal\solana_contracts\Form\SolanaAccountForm",
  *       "delete" = "Drupal\Core\Entity\ContentEntityDeleteForm",
  *     },
- *     "access" = "Drupal\solana_contracts\ContractAccessControlHandler",
+ *     "access" = "Drupal\solana_contracts\SolanaAccountAccessControlHandler",
  *   },
  *   list_cache_tags = { "solana_account_list" },
  *   entity_keys = {
@@ -64,6 +65,7 @@ class SolanaAccount extends ContentEntityBase {
     $fields['user_id'] = BaseFieldDefinition::create('entity_reference')
       ->setLabel(t('User'))
       ->setSetting('target_type', 'user')
+      ->setDefaultValueCallback(static::class . '::getDefaultUserId')
       ->setRequired(TRUE)
       ->setDisplayOptions('view', [
         'label' => 'above',
@@ -90,6 +92,13 @@ class SolanaAccount extends ContentEntityBase {
       ->setLabel(t('Changed'));
 
     return $fields;
+  }
+
+  /**
+   * Defaults the owner to the user creating the account.
+   */
+  public static function getDefaultUserId() {
+    return [\Drupal::currentUser()->id()];
   }
 
 }
