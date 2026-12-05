@@ -4,7 +4,7 @@ namespace Drupal\solana_contracts;
 
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
-use Drupal\Core\Link;
+use Drupal\Core\Cache\Cache;
 
 /**
  * Defines a class to build a listing of Solana Account entities.
@@ -12,6 +12,38 @@ use Drupal\Core\Link;
  * @ingroup solana_contracts
  */
 class SolanaAccountListBuilder extends EntityListBuilder {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function getEntityIds() {
+    $account = \Drupal::currentUser();
+    if ($account->hasPermission('administer solana_account entities')) {
+      return parent::getEntityIds();
+    }
+
+    $query = $this->getStorage()->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('user_id', $account->id())
+      ->sort($this->entityType->getKey('id'));
+
+    if ($this->limit) {
+      $query->pager($this->limit);
+    }
+    return $query->execute();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function render() {
+    $build = parent::render();
+    $build['table']['#cache']['contexts'] = Cache::mergeContexts(
+      $build['table']['#cache']['contexts'] ?? [],
+      ['user', 'user.permissions']
+    );
+    return $build;
+  }
 
   /**
    * {@inheritdoc}
@@ -29,12 +61,9 @@ class SolanaAccountListBuilder extends EntityListBuilder {
   public function buildRow(EntityInterface $entity) {
     /* @var $entity \Drupal\solana_contracts\Entity\SolanaAccount */
     $row['id'] = $entity->id();
-    $row['address'] = Link::createFromRoute(
-      $entity->label(),
-      'entity.solana_account.edit_form',
-      ['solana_account' => $entity->id()]
-    );
-    $row['user'] = $entity->get('user_id')->entity->getDisplayName();
+    $row['address'] = $entity->toLink();
+    $owner = $entity->get('user_id')->entity;
+    $row['user'] = $owner ? $owner->getDisplayName() : '';
     return $row + parent::buildRow($entity);
   }
 

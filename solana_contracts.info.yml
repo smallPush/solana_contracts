@@ -3,3 +3,7 @@ type: module
 description: 'Integrates with the Solana network to sign contracts.'
 core_version_requirement: ^9 || ^10 || ^11
 package: 'Custom'
+dependencies:
+  - drupal:options
+  - drupal:text
+  - drupal:user

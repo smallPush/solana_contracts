@@ -1,9 +1,6 @@
 langcode: en
 status: true
 dependencies:
-  config:
-    - field.field.solana_account.solana_account.address
-    - field.field.solana_account.solana_account.user_id
   module:
     - solana_contracts
 id: solana_account.solana_account.default

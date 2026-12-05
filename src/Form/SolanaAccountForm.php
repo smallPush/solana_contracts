@@ -15,16 +15,6 @@ class SolanaAccountForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
-    /* @var $entity \Drupal\solana_contracts\Entity\SolanaAccount */
-    $form = parent::buildForm($form, $form_state);
-
-    return $form;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function save(array $form, FormStateInterface $form_state) {
     $entity = $this->entity;
     $status = parent::save($form, $form_state);
@@ -41,7 +31,13 @@ class SolanaAccountForm extends ContentEntityForm {
           '%label' => $entity->label(),
         ]));
     }
-    $form_state->setRedirect('entity.solana_account.collection');
+    if ($entity->access('view')) {
+      $form_state->setRedirect('entity.solana_account.canonical', ['solana_account' => $entity->id()]);
+    }
+    else {
+      $form_state->setRedirect('<front>');
+    }
+    return $status;
   }
 
 }
